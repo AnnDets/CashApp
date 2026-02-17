@@ -1,9 +1,6 @@
 package edu.bsu.cashstorage.service;
 
-import edu.bsu.cashstorage.dto.account.AccountDTO;
 import edu.bsu.cashstorage.dto.account.AccountInputDTO;
-import edu.bsu.cashstorage.dto.account.ListAccountDTO;
-import edu.bsu.cashstorage.dto.account.SimpleAccountDTO;
 import edu.bsu.cashstorage.entity.Account;
 import edu.bsu.cashstorage.mapper.AccountMapper;
 import edu.bsu.cashstorage.repository.AccountRepository;
@@ -24,17 +21,16 @@ public class AccountService {
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
     private final OperationRepository operationRepository;
-    private final AccountMapper mapper;
+    private final AccountMapper accountMapper;
 
     @Transactional(readOnly = true)
-    public List<ListAccountDTO> getAccountList(UUID userId) {
-        return mapper.toListDTO(accountRepository.findByUserId(userId));
+    public List<Account> getAccountList(UUID userId) {
+        return accountRepository.findByUserId(userId);
     }
 
     @Transactional(readOnly = true)
-    public AccountDTO getAccount(UUID accountId) {
+    public Account getAccount(UUID accountId) {
         return accountRepository.findById(accountId)
-                .map(mapper::toDTO)
                 .orElseThrow(() -> new RuntimeException("Account not found"));
     }
 
@@ -50,36 +46,30 @@ public class AccountService {
     }
 
     @Transactional
-    public SimpleAccountDTO createAccount(UUID userId, AccountInputDTO account) {
+    public Account createAccount(UUID userId, Account entity) {
         userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-
-        Account entity = mapper.toEntity(account, userId);
 
         if (Objects.nonNull(entity.getDefaultAccount()) && entity.getDefaultAccount()) {
             removeDefaultMark(userId);
         }
-        return mapper.toSimpleDTO(accountRepository.save(entity));
+        return accountRepository.save(entity);
     }
 
     @Transactional
-    public SimpleAccountDTO updateAccount(UUID userId, UUID accountId, AccountInputDTO accountInputDTO) {
+    public Account updateAccount(UUID userId, UUID accountId, Account updated) {
         Account accountToUpdate = accountRepository.findById(accountId)
                 .orElseThrow(() -> new RuntimeException("Account not found"));
 
-        mapper.patchAccount(mapper.toEntity(accountInputDTO, userId), accountToUpdate);
+        accountMapper.patchAccount(updated, accountToUpdate);
 
         if (Objects.nonNull(accountToUpdate.getDefaultAccount()) && accountToUpdate.getDefaultAccount()) {
             removeDefaultMark(userId);
         }
-        return mapper.toSimpleDTO(accountRepository.save(accountToUpdate));
+        return accountRepository.save(accountToUpdate);
     }
 
     protected void removeDefaultMark(UUID userId) {
         accountRepository.setDefaultMark(userId);
-    }
-
-    boolean existsAccount(UUID accountId) {
-        return accountRepository.existsById(accountId);
     }
 }

@@ -31,7 +31,7 @@ public interface CategoryMapper {
 
     CategoryDTO toDTO(Category category);
 
-    @Mapping(target = "usedBy", ignore = true)
+    @Mapping(target = "author.id", source = "userId")
     @Mapping(target = "id", ignore = true)
     Category toEntity(CategoryInputDTO inputDTO, UUID userId);
 
@@ -40,10 +40,8 @@ public interface CategoryMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "icon", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     @Mapping(target = "color", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
+    @Mapping(target = "author", ignore = true)
     void patchEntity(Category updated, @MappingTarget Category fromDB);
-
-    @Named("categorySimpleSet")
-    Category simpleSet(Category c);
 
     @Mapping(target = "name", ignore = true)
     @Mapping(target = "mandatoryOutcome", ignore = true)
@@ -51,6 +49,6 @@ public interface CategoryMapper {
     @Mapping(target = "forOutcome", ignore = true)
     @Mapping(target = "forIncome", ignore = true)
     @Mapping(target = "color", ignore = true)
-    @Mapping(target = "usedBy", ignore = true)
+    @Mapping(target = "author", ignore = true)
     Category toEntity(IdDTO dto);
 }

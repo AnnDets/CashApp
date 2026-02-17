@@ -5,7 +5,9 @@ import edu.bsu.cashstorage.dto.operation.InputOperationDTO;
 import edu.bsu.cashstorage.dto.operation.ListOperationDTO;
 import edu.bsu.cashstorage.dto.operation.SimpleOperationDTO;
 import edu.bsu.cashstorage.dto.operation.filter.OperationFilterDTO;
+import edu.bsu.cashstorage.entity.Operation;
 import edu.bsu.cashstorage.entity.User;
+import edu.bsu.cashstorage.mapper.OperationMapper;
 import edu.bsu.cashstorage.service.OperationService;
 import edu.bsu.cashstorage.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -30,37 +32,43 @@ public class OperationController {
 
     private final OperationService operationService;
     private final UserService userService;
+    private final OperationMapper operationMapper;
 
     @PostMapping(APIs.Server.FILTER_PATH)
     public List<ListOperationDTO> filterOperations(@RequestBody OperationFilterDTO filter) {
         User user = userService.getCurrentUser();
-        return operationService.filterOperations(user.getId(), filter);
+        List<Operation> operations = operationService.filterOperations(user.getId(), filter);
+        return operationMapper.toListDTO(operations);
     }
 
     @GetMapping
     public List<ListOperationDTO> listOperations() {
         User user = userService.getCurrentUser();
-        return operationService.listOperations(user.getId());
+        List<Operation> operations = operationService.listOperations(user.getId());
+        return operationMapper.toListDTO(operations);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public SimpleOperationDTO createOperation(@RequestBody InputOperationDTO inputOperationDTO) {
         User user = userService.getCurrentUser();
-        return operationService.createOperation(user.getId(), inputOperationDTO);
+        Operation entity = operationMapper.toEntity(inputOperationDTO, user.getId());
+        Operation createdOperation = operationService.createOperation(entity);
+        return operationMapper.toSimpleDTO(createdOperation);
     }
 
     @DeleteMapping(APIs.Server.ID_PATH)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteOperation(@PathVariable(APIs.Params.ID) UUID operationId) {
-        User user = userService.getCurrentUser();
-        operationService.deleteOperation(user.getId(), operationId);
+        operationService.deleteOperation(operationId);
     }
 
     @PatchMapping(APIs.Server.ID_PATH)
     public SimpleOperationDTO updateOperation(@PathVariable(APIs.Params.ID) UUID operationId,
                                               @RequestBody InputOperationDTO inputOperationDTO) {
         User user = userService.getCurrentUser();
-        return operationService.updateOperation(user.getId(), operationId, inputOperationDTO);
+        Operation updated = operationMapper.toEntity(inputOperationDTO, user.getId());
+        Operation result = operationService.updateOperation(operationId, updated);
+        return operationMapper.toSimpleDTO(result);
     }
 }

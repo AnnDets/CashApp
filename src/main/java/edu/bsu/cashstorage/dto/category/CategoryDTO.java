@@ -2,7 +2,6 @@ package edu.bsu.cashstorage.dto.category;
 
 import edu.bsu.cashstorage.dto.config.ColorDTO;
 import edu.bsu.cashstorage.dto.config.IconDTO;
-import edu.bsu.cashstorage.dto.user.UserDTO;
 import lombok.Data;
 import lombok.experimental.Accessors;
 

@@ -1,7 +1,7 @@
 package edu.bsu.cashstorage.service;
 
-import edu.bsu.cashstorage.dto.place.SimplePlaceDTO;
 import edu.bsu.cashstorage.entity.Place;
+import edu.bsu.cashstorage.entity.projection.PlaceProjection;
 import edu.bsu.cashstorage.mapper.PlaceMapper;
 import edu.bsu.cashstorage.repository.PlaceRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -25,22 +25,20 @@ public class PlaceService {
         placeRepository.deleteById(placeId);
     }
 
-    public List<SimplePlaceDTO> searchPlaces(String search, UUID userId) {
-        return placeMapper.toSimpleDTO(placeRepository.findByDescriptionContainingIgnoreCaseAndUsedBy_Id(search, userId));
+    public List<PlaceProjection> searchUserPlaces(String search, UUID userId) {
+        return placeRepository.findPlacesByDescriptionAndAuthor(search, userId);
     }
 
-    public SimplePlaceDTO createPlace(UUID userId, SimplePlaceDTO simplePlaceDTO) {
-        Place entity = placeMapper.toEntity(simplePlaceDTO, userId);
-        entity = placeRepository.save(entity);
-        return placeMapper.toSimpleDTO(entity);
+    // return existing one, if user try to save new
+    public Place createPlace(Place entity) {
+        return placeRepository.findByDescription(entity.getDescription())
+                .orElseGet(() -> placeRepository.save(entity));
     }
 
-    public SimplePlaceDTO patchPlace(UUID userId, UUID placeId, SimplePlaceDTO simplePlaceDTO) {
+    public Place patchPlace(UUID placeId, Place updated) {
         Place fromDB = placeRepository.findById(placeId)
                 .orElseThrow(() -> new EntityNotFoundException("Place not found"));
-
-        placeMapper.patchEntity(placeMapper.toEntity(simplePlaceDTO, userId), fromDB);
-
-        return placeMapper.toSimpleDTO(placeRepository.save(fromDB));
+        placeMapper.patchEntity(updated, fromDB);
+        return placeRepository.save(fromDB);
     }
 }

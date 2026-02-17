@@ -9,5 +9,5 @@ import java.util.UUID;
 
 @Repository
 public interface CategoryRepository extends ListCrudRepository<Category, UUID> {
-    List<Category> findByUsedBy_Id(UUID authorId);
+    List<Category> findByAuthor_Id(UUID authorId);
 }

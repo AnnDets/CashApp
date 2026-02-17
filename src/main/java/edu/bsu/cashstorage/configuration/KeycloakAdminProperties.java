@@ -6,12 +6,11 @@ import org.springframework.context.annotation.Configuration;
 
 @Data
 @Configuration
-@ConfigurationProperties(prefix = "cashstorage.keycloak.admin")
+@ConfigurationProperties(prefix = "cash-storage.keycloak.admin")
 public class KeycloakAdminProperties {
     private String serverUrl;
     private String realm;
     private String clientId;
     private String username;
     private String password;
-    private String targetRealm;
 }

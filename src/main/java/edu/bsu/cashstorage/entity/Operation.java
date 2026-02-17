@@ -3,6 +3,7 @@ package edu.bsu.cashstorage.entity;
 import edu.bsu.cashstorage.entity.enums.OperationType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
@@ -16,6 +17,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.Accessors;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -29,6 +33,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "operations")
 @Accessors(chain = true)
+@EntityListeners(AuditingEntityListener.class) // Включает прослушку событий
 public class Operation {
     @Id
     @Column(nullable = false)
@@ -75,7 +80,9 @@ public class Operation {
     @Column(nullable = false)
     private Boolean isProcessed;
     @Column(nullable = false)
+    @CreatedDate
     private Instant created;
     @Column(nullable = false)
+    @LastModifiedDate
     private Instant updated;
 }

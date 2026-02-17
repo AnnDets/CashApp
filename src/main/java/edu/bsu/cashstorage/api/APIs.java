@@ -21,9 +21,7 @@ public class APIs {
         public static final String API_V1_CATEGORIES = API_V1 + "/categories";
         public static final String API_V1_PLACES = API_V1 + "/places";
         // Auth endpoints
-        public static final String AUTH_LOGIN = "/login";
         public static final String AUTH_REGISTER = "/register";
-        public static final String CHANGE_PASSWORD = "/change-password";
         // User endpoints
         public static final String USERS_PROFILE = "/profile";
 
