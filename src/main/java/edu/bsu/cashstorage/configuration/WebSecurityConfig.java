@@ -25,14 +25,8 @@ public class WebSecurityConfig {
     @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
     private String keycloakUrl;
 
-    @Value("${cashstorage.cors.allowed-origins:http://localhost:3000}")
+    @Value("${cash-storage.cors.allowed-origins:http://localhost:3000}")
     private String allowedOrigins;
-
-    private void configureJwt(OAuth2ResourceServerConfigurer<HttpSecurity>.JwtConfigurer jwtConfigurer) {
-        final NimbusJwtDecoder jwtDecoder = NimbusJwtDecoder.withIssuerLocation(keycloakUrl).build();
-        jwtDecoder.setJwtValidator(JwtValidators.createDefault());
-        jwtConfigurer.decoder(jwtDecoder);
-    }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -64,5 +58,11 @@ public class WebSecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
+    }
+
+    private void configureJwt(OAuth2ResourceServerConfigurer<HttpSecurity>.JwtConfigurer jwtConfigurer) {
+        final NimbusJwtDecoder jwtDecoder = NimbusJwtDecoder.withIssuerLocation(keycloakUrl).build();
+        jwtDecoder.setJwtValidator(JwtValidators.createDefault());
+        jwtConfigurer.decoder(jwtDecoder);
     }
 }

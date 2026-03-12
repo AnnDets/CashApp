@@ -37,7 +37,7 @@ public class Account {
     @Column(nullable = false)
     private UUID id;
 
-    @ManyToOne()
+    @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
@@ -48,7 +48,7 @@ public class Account {
     @Enumerated(value = EnumType.ORDINAL)
     private AccountType type;
 
-    @ManyToOne()
+    @ManyToOne
     @JoinColumn(name = "currency_id", nullable = false)
     private Currency currency;
 
@@ -82,6 +82,11 @@ public class Account {
     private Boolean archiveAccount;
 
     @Override
+    public final int hashCode() {
+        return this instanceof HibernateProxy ? ((HibernateProxy) this).getHibernateLazyInitializer().getPersistentClass().hashCode() : getClass().hashCode();
+    }
+
+    @Override
     public final boolean equals(Object o) {
         if (this == o) return true;
         if (o == null) return false;
@@ -90,10 +95,5 @@ public class Account {
         if (thisEffectiveClass != oEffectiveClass) return false;
         Account account = (Account) o;
         return getId() != null && Objects.equals(getId(), account.getId());
-    }
-
-    @Override
-    public final int hashCode() {
-        return this instanceof HibernateProxy ? ((HibernateProxy) this).getHibernateLazyInitializer().getPersistentClass().hashCode() : getClass().hashCode();
     }
 }

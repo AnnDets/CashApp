@@ -44,10 +44,10 @@ public interface OperationMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "userId", ignore = true)
     @Mapping(target = "externalSystemOperationId", ignore = true)
-    @Mapping(target = "category", source = "category", qualifiedByName = "categorySimpleSet")
-    @Mapping(target = "accountOutcome", source = "accountOutcome", qualifiedByName = "accountSimpleSet")
-    @Mapping(target = "accountIncome", source = "accountIncome", qualifiedByName = "accountSimpleSet")
-    @Mapping(target = "place", source = "place", qualifiedByName = "placeSimpleSet")
+    @Mapping(target = "category", source = "category", qualifiedByName = "simpleSet")
+    @Mapping(target = "accountOutcome", source = "accountOutcome", qualifiedByName = "simpleSet")
+    @Mapping(target = "accountIncome", source = "accountIncome", qualifiedByName = "simpleSet")
+    @Mapping(target = "place", source = "place", qualifiedByName = "simpleSet")
     void patchEntity(Operation updated, @MappingTarget Operation operation);
 
     SimpleOperationDTO toSimpleDTO(Operation entity);

@@ -31,20 +31,17 @@ public interface CategoryMapper {
 
     CategoryDTO toDTO(Category category);
 
-    @Mapping(target = "id", ignore = true)
     @Mapping(target = "author.id", source = "userId")
+    @Mapping(target = "id", ignore = true)
     Category toEntity(CategoryInputDTO inputDTO, UUID userId);
 
     SimpleCategoryDTO toSimpleDTO(Category category);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "author", ignore = true)
     @Mapping(target = "icon", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     @Mapping(target = "color", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
+    @Mapping(target = "author", ignore = true)
     void patchEntity(Category updated, @MappingTarget Category fromDB);
-
-    @Named("categorySimpleSet")
-    Category simpleSet(Category c);
 
     @Mapping(target = "name", ignore = true)
     @Mapping(target = "mandatoryOutcome", ignore = true)

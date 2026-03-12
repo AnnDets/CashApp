@@ -5,7 +5,9 @@ import edu.bsu.cashstorage.dto.category.CategoryDTO;
 import edu.bsu.cashstorage.dto.category.CategoryInputDTO;
 import edu.bsu.cashstorage.dto.category.ListCategoryDTO;
 import edu.bsu.cashstorage.dto.category.SimpleCategoryDTO;
+import edu.bsu.cashstorage.entity.Category;
 import edu.bsu.cashstorage.entity.User;
+import edu.bsu.cashstorage.mapper.CategoryMapper;
 import edu.bsu.cashstorage.service.CategoryService;
 import edu.bsu.cashstorage.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -29,16 +31,19 @@ import java.util.UUID;
 public class CategoryController {
     private final CategoryService categoryService;
     private final UserService userService;
+    private final CategoryMapper categoryMapper;
 
     @GetMapping
     public List<ListCategoryDTO> getAllCategories() {
         User user = userService.getCurrentUser();
-        return categoryService.getAllCategories(user.getId());
+        List<Category> categories = categoryService.getAllCategories(user.getId());
+        return categoryMapper.toListDTO(categories);
     }
 
     @GetMapping(APIs.Server.ID_PATH)
     public CategoryDTO getCategory(@PathVariable(APIs.Params.ID) UUID categoryId) {
-        return categoryService.getCategory(categoryId);
+        Category category = categoryService.getCategory(categoryId);
+        return categoryMapper.toDTO(category);
     }
 
     @DeleteMapping(APIs.Server.ID_PATH)
@@ -51,13 +56,17 @@ public class CategoryController {
     @ResponseStatus(HttpStatus.CREATED)
     public SimpleCategoryDTO createCategory(@RequestBody CategoryInputDTO categoryDTO) {
         User user = userService.getCurrentUser();
-        return categoryService.createCategory(user.getId(), categoryDTO);
+        Category entity = categoryMapper.toEntity(categoryDTO, user.getId());
+        Category createdCategory = categoryService.createCategory(entity);
+        return categoryMapper.toSimpleDTO(createdCategory);
     }
 
     @PatchMapping(APIs.Server.ID_PATH)
     public SimpleCategoryDTO patchCategory(@PathVariable(APIs.Params.ID) UUID categoryId,
                                            @RequestBody CategoryInputDTO categoryDTO) {
         User user = userService.getCurrentUser();
-        return categoryService.patchCategory(user.getId(), categoryId, categoryDTO);
+        Category updated = categoryMapper.toEntity(categoryDTO, user.getId());
+        Category patchedCategory = categoryService.patchCategory(categoryId, updated);
+        return categoryMapper.toSimpleDTO(patchedCategory);
     }
 }

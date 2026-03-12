@@ -28,4 +28,10 @@ public interface CommonMapper {
         }
         return bd.setScale(2, RoundingMode.DOWN).toPlainString();
     }
+
+    @Named("simpleSet")
+    default <T> T simpleSet(T entity) {
+        return entity;
+    }
+
 }

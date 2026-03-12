@@ -1,9 +1,5 @@
 package edu.bsu.cashstorage.service;
 
-import edu.bsu.cashstorage.dto.category.CategoryDTO;
-import edu.bsu.cashstorage.dto.category.CategoryInputDTO;
-import edu.bsu.cashstorage.dto.category.ListCategoryDTO;
-import edu.bsu.cashstorage.dto.category.SimpleCategoryDTO;
 import edu.bsu.cashstorage.entity.Category;
 import edu.bsu.cashstorage.mapper.CategoryMapper;
 import edu.bsu.cashstorage.repository.CategoryRepository;
@@ -22,14 +18,13 @@ public class CategoryService {
     private final CategoryMapper categoryMapper;
 
     @Transactional(readOnly = true)
-    public List<ListCategoryDTO> getAllCategories(UUID userId) {
-        return categoryMapper.toListDTO(categoryRepository.findByAuthorId(userId));
+    public List<Category> getAllCategories(UUID userId) {
+        return categoryRepository.findByAuthor_Id(userId);
     }
 
     @Transactional(readOnly = true)
-    public CategoryDTO getCategory(UUID categoryId) {
+    public Category getCategory(UUID categoryId) {
         return categoryRepository.findById(categoryId)
-                .map(categoryMapper::toDTO)
                 .orElseThrow(() -> new EntityNotFoundException("Category not found"));
     }
 
@@ -39,20 +34,15 @@ public class CategoryService {
     }
 
     @Transactional
-    public SimpleCategoryDTO createCategory(UUID userId,
-                                            CategoryInputDTO dto) {
-        Category entity = categoryMapper.toEntity(dto, userId);
-        entity = categoryRepository.save(entity);
-        return categoryMapper.toSimpleDTO(entity);
+    public Category createCategory(Category entity) {
+        return categoryRepository.save(entity);
     }
 
     @Transactional
-    public SimpleCategoryDTO patchCategory(UUID userId, UUID categoryId,
-                                           CategoryInputDTO dto) {
+    public Category patchCategory(UUID categoryId, Category updated) {
         Category fromDB = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new EntityNotFoundException("Category not found"));
-
-        categoryMapper.patchEntity(categoryMapper.toEntity(dto, userId), fromDB);
-        return categoryMapper.toSimpleDTO(categoryRepository.save(fromDB));
+        categoryMapper.patchEntity(updated, fromDB);
+        return categoryRepository.save(fromDB);
     }
 }

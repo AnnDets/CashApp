@@ -5,20 +5,14 @@ import edu.bsu.cashstorage.dto.account.AccountDTO;
 import edu.bsu.cashstorage.dto.account.AccountInputDTO;
 import edu.bsu.cashstorage.dto.account.ListAccountDTO;
 import edu.bsu.cashstorage.dto.account.SimpleAccountDTO;
+import edu.bsu.cashstorage.entity.Account;
 import edu.bsu.cashstorage.entity.User;
+import edu.bsu.cashstorage.mapper.AccountMapper;
 import edu.bsu.cashstorage.service.AccountService;
 import edu.bsu.cashstorage.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -29,16 +23,19 @@ import java.util.UUID;
 public class AccountController {
     private final AccountService accountService;
     private final UserService userService;
+    private final AccountMapper accountMapper;
 
     @GetMapping
     public List<ListAccountDTO> getAccountList() {
         User user = userService.getCurrentUser();
-        return accountService.getAccountList(user.getId());
+        List<Account> accounts = accountService.getAccountList(user.getId());
+        return accountMapper.toListDTO(accounts);
     }
 
     @GetMapping(APIs.Server.ID_PATH)
     public AccountDTO getAccount(@PathVariable(APIs.Params.ID) UUID accountId) {
-        return accountService.getAccount(accountId);
+        Account account = accountService.getAccount(accountId);
+        return accountMapper.toDTO(account);
     }
 
     @DeleteMapping(APIs.Server.ID_PATH)
@@ -51,13 +48,17 @@ public class AccountController {
     public SimpleAccountDTO updateAccount(@PathVariable(APIs.Params.ID) UUID accountId,
                                           @RequestBody AccountInputDTO accountInputDTO) {
         User user = userService.getCurrentUser();
-        return accountService.updateAccount(user.getId(), accountId, accountInputDTO);
+        Account updated = accountMapper.toEntity(accountInputDTO, user.getId());
+        Account updatedAccount = accountService.updateAccount(user.getId(), accountId, updated);
+        return accountMapper.toSimpleDTO(updatedAccount);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public SimpleAccountDTO createAccount(@RequestBody AccountInputDTO accountInputDTO) {
         User user = userService.getCurrentUser();
-        return accountService.createAccount(user.getId(), accountInputDTO);
+        Account account = accountMapper.toEntity(accountInputDTO, user.getId());
+        Account createdAccount = accountService.createAccount(user.getId(), account);
+        return accountMapper.toSimpleDTO(createdAccount);
     }
 }

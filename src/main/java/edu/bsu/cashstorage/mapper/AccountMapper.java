@@ -25,7 +25,7 @@ import java.util.UUID;
         nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS,
         nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
         unmappedTargetPolicy = ReportingPolicy.ERROR)
-public interface AccountMapper {
+public interface  AccountMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "user.id", source = "userId")
     @Mapping(target = "creditLimit", source = "accountInputDTO.creditLimit", qualifiedByName = "toBigDecimal")
@@ -67,7 +67,4 @@ public interface AccountMapper {
     @Mapping(target = "bank", ignore = true)
     @Mapping(target = "archiveAccount", ignore = true)
     Account toEntity(IdDTO dto);
-
-    @Named("accountSimpleSet")
-    Account simpleSet(Account account);
 }

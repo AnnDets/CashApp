@@ -1,0 +1,2118 @@
+{
+	"info": {
+		"_postman_id": "6611119f-2f12-4c5f-93f7-00cfdbae337e",
+		"name": "Cash App API Calls",
+		"description": "Postman collection for full testing of non-configuration endpoints: Accounts, Users, Auth, Categories, Places, Operations. Generated with provided IDs.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Create user",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generate random email\r",
+									"const randomId = Math.floor(Math.random() * 1000000);\r",
+									"const timestamp = new Date().getTime();\r",
+									"const email = `testuser_${randomId}_${timestamp}@example.com`;\r",
+									"const firstName = pm.variables.replaceIn(\"{{$randomFirstName}}\")\r",
+									"const lastName = pm.variables.replaceIn(\"{{$randomLastName}}\")\r",
+									"const username = firstName.substr(0,6) + '.' + lastName.substr(0,6);\r",
+									"\r",
+									"\r",
+									"// Generate random password\r",
+									"const password = Math.random().toString(36).substr(0, 8);\r",
+									"\r",
+									"// Or set as collection variables\r",
+									"pm.collectionVariables.set(\"email\", email);\r",
+									"pm.collectionVariables.set(\"password\", password);\r",
+									"pm.collectionVariables.set(\"username\", username);\r",
+									"pm.collectionVariables.set(\"firstName\", firstName);\r",
+									"pm.collectionVariables.set(\"lastName\", lastName);\r",
+									"\r",
+									"console.log(\"Generated Email:\", email);\r",
+									"console.log(\"Generated Password:\", password);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"username\": \"{{username}}\",\r\n    \"email\": \"{{email}}\",\r\n    \"password\": \"{{password}}\",\r\n    \"firstName\": \"{{firstName}}\",\r\n    \"lastName\": \"{{lastName}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/users/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"token\", pm.response.json().access_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "password",
+									"type": "default"
+								},
+								{
+									"key": "client_id",
+									"value": "cash-app-public",
+									"type": "default"
+								},
+								{
+									"key": "client_secret",
+									"value": "7b89bf1c-40bd-4db1-a8e6-c8ee72e6a796",
+									"type": "default",
+									"disabled": true
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "default"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "default"
+								}
+							],
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://auth.storksoft.by/auth/realms/cash-app/protocol/openid-connect/token",
+							"protocol": "https",
+							"host": [
+								"auth",
+								"storksoft",
+								"by"
+							],
+							"path": [
+								"auth",
+								"realms",
+								"cash-app",
+								"protocol",
+								"openid-connect",
+								"token"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get user profile",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/users/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"profile"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Configuration (run first)",
+			"item": [
+				{
+					"name": "Search banks",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"bankId\", pm.response.json()[0].id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/configuration/banks/search?search=бел",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"configuration",
+								"banks",
+								"search"
+							],
+							"query": [
+								{
+									"key": "search",
+									"value": "бел"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List banks",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/configuration/banks",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"configuration",
+								"banks"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List colors",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"colorName\", pm.response.json()[0].name);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/configuration/colors",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"configuration",
+								"colors"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List currencies",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/configuration/currencies",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"configuration",
+								"currencies"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search currencies",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"currencyId\", pm.response.json()[0].id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/configuration/currencies/search?search=bel",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"configuration",
+								"currencies",
+								"search"
+							],
+							"query": [
+								{
+									"key": "search",
+									"value": "bel"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List icons",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"iconId\", pm.response.json()[0].id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/configuration/icons",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"configuration",
+								"icons"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Accounts",
+			"item": [
+				{
+					"name": "List accounts",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/accounts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"accounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create account (sample)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"accountId\", pm.response.json().id);   "
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Test Account 1\",\n  \"type\": \"CASH\",\n  \"currency\": {\n    \"id\": \"{{currencyId}}\"\n  },\n  \"creditLimit\": \"12500.25\",\n  \"currentBalance\": \"-8126.85\",\n  \"includeInTotalBalance\": true,\n  \"defaultAccount\": true,\n  \"bank\": {\n    \"id\": \"{{bankId}}\"\n  },\n  \"savingsAccount\": false,\n  \"archiveAccount\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/accounts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"accounts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get account",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/accounts/{{accountId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"accounts",
+								"{{accountId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update account",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"bank\": {\n        \"id\": \"{{bankId}}\"\n    },\n    \"cardNumber2\": \"5678\",\n    \"cardNumber4\": \"3456\",\n    \"currency\": {\n        \"id\": \"{{currencyId}}\"\n    },\n    \"currentBalance\": \"1126.85\",\n    \"creditLimit\": null,\n    \"defaultAccount\": true,\n    \"id\": \"5a810ae3-f053-411b-bd35-efbbeaab5240\",\n    \"includeInTotalBalance\": true,\n    \"name\": \"Test Account 4\",\n    \"savingsAccount\": false,\n    \"type\": \"CARD\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/accounts/{{accountId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"accounts",
+								"{{accountId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete account",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/accounts/{{accountId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"accounts",
+								"{{accountId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Categories",
+			"item": [
+				{
+					"name": "Create category",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"categoryId\", pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"forIncome\": false,\r\n  \"forOutcome\": true,\r\n  \"name\": \"Test Category 1\",\r\n  \"mandatoryOutcome\": true,\r\n  \"icon\": {\r\n    \"id\": \"{{iconId}}\"\r\n  },\r\n  \"color\": {\r\n    \"name\": \"{{colorName}}\"\r\n  }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/categories",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"categories"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update category",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Salary 2\",\n    \"color\": {\n        \"name\": \"{{colorName}}\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"categories",
+								"{{categoryId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List categories",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/categories",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"categories"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete category",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"categories",
+								"{{categoryId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Places",
+			"item": [
+				{
+					"name": "Create place",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"placeId\", pm.response.json().id);\r",
+									"pm.collectionVariables.set(\"placeDescription\", pm.response.json().description);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\":\"Белка.{{$randomAlphaNumeric}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/places",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"places"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create place with same description",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Response ID is same as before\", function() {\r",
+									"    var jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData.id).is.equals(pm.collectionVariables.get(\"placeId\"));\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\":\"{{placeDescription}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/places",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"places"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create user 2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generate random email\r",
+									"const randomId = Math.floor(Math.random() * 1000000);\r",
+									"const timestamp = new Date().getTime();\r",
+									"const email = `testuser_${randomId}_${timestamp}@example.com`;\r",
+									"const username = pm.variables.replaceIn(\"{{$randomUserName}}\");\r",
+									"\r",
+									"// Generate random password\r",
+									"const password = Math.random().toString(36).substr(0, 8);\r",
+									"\r",
+									"// Or set as collection variables\r",
+									"pm.collectionVariables.set(\"email2\", email);\r",
+									"pm.collectionVariables.set(\"password2\", password);\r",
+									"pm.collectionVariables.set(\"username2\", username);\r",
+									"\r",
+									"console.log(\"Generated Email:\", email);\r",
+									"console.log(\"Generated Password:\", password);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"username\": \"{{username2}}\",\r\n    \"email\": \"{{email2}}\",\r\n    \"password\": \"{{password2}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/users/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Token 2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"token2\", pm.response.json().access_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "password",
+									"type": "default"
+								},
+								{
+									"key": "client_id",
+									"value": "cash-app-public",
+									"type": "default"
+								},
+								{
+									"key": "client_secret",
+									"value": "7b89bf1c-40bd-4db1-a8e6-c8ee72e6a796",
+									"type": "default",
+									"disabled": true
+								},
+								{
+									"key": "username",
+									"value": "{{username2}}",
+									"type": "default"
+								},
+								{
+									"key": "password",
+									"value": "{{password2}}",
+									"type": "default"
+								}
+							],
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://auth.storksoft.by/auth/realms/cash-app/protocol/openid-connect/token",
+							"protocol": "https",
+							"host": [
+								"auth",
+								"storksoft",
+								"by"
+							],
+							"path": [
+								"auth",
+								"realms",
+								"cash-app",
+								"protocol",
+								"openid-connect",
+								"token"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create place 2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"placeId2\", pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token2}}",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\":\"Белка.{{$randomAlphaNumeric}}_2\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/places",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"places"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search places",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Other user place should be the last in the list\",  function() {\r",
+									"    var jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData[0].isOwned).is.true;\r",
+									"    pm.expect(jsonData[jsonData.length-1].isOwned).is.false;\r",
+									"    pm.expect(jsonData[jsonData.length-1].description.slice(-2)).to.equal(\"_2\")\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/places/search?search=Белк",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"places",
+								"search"
+							],
+							"query": [
+								{
+									"key": "search",
+									"value": "Белк"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Remove new user",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token2}}",
+								"type": "default"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/users/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"users",
+								"profile"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete place 2",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/places/{{placeId2}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"places",
+								"{{placeId2}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update place",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\":\"Евроопт\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/places/{{placeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"places",
+								"{{placeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete place",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/places/{{placeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"places",
+								"{{placeId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Operations (tests)",
+			"item": [
+				{
+					"name": "Prepare data",
+					"item": [
+						{
+							"name": "Create place 4",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"var data = pm.response.json(); // если нужно переобъявить\r",
+											"var usedIndices = new Set();\r",
+											"var randomIndex;\r",
+											"\r",
+											"while (usedIndices.size < 4 && usedIndices.size < data.length) {\r",
+											"    randomIndex = Math.floor(Math.random() * data.length);\r",
+											"    usedIndices.add(randomIndex);\r",
+											"}\r",
+											"\r",
+											"var uniqueIndices = Array.from(usedIndices);\r",
+											"\r",
+											"pm.collectionVariables.set(\"placeId1\", data[uniqueIndices[0]].id);\r",
+											"pm.collectionVariables.set(\"placeId2\", data[uniqueIndices[1]].id);\r",
+											"pm.collectionVariables.set(\"placeId3\", data[uniqueIndices[2]].id);\r",
+											"pm.collectionVariables.set(\"placeId4\", data[uniqueIndices[3]].id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/places/search?search=",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"places",
+										"search"
+									],
+									"query": [
+										{
+											"key": "search",
+											"value": ""
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create account 1",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"accountId1\", pm.response.json().id);   "
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Test Operations Account 1\",\n  \"type\": \"CARD\",\n  \"currency\": {\n    \"id\": \"BYN\"\n  },\n  \"currentBalance\": \"10000.00\",\n  \"includeInTotalBalance\": true,\n  \"defaultAccount\": true,\n  \"bank\": {\n    \"id\": \"{{bankId}}\"\n  },\n  \"savingsAccount\": false,\n  \"archiveAccount\": false\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/accounts",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"accounts"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create account 2",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"accountId2\", pm.response.json().id);   "
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Test Operations Account 2\",\n  \"type\": \"CARD\",\n  \"currency\": {\n    \"id\": \"USD\"\n  },\n  \"creditLimit\": \"150.00\",\n  \"currentBalance\": \"25.83\",\n  \"includeInTotalBalance\": true,\n  \"defaultAccount\": true,\n  \"bank\": {\n    \"id\": \"{{bankId}}\"\n  },\n  \"savingsAccount\": false,\n  \"archiveAccount\": false\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/accounts",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"accounts"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create category 1",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"categoryId1\", pm.response.json().id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"Grocery\",\n    \"color\": {\n        \"name\": \"{{colorName}}\"\n    },\n    \"icon\": {\n        \"id\": \"{{iconId}}\"\n    },\n    \"forIncome\": false,\n    \"forOutcome\": true,\n    \"mandatoryOutcome\": true\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/categories",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"categories"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create category 2",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"categoryId2\", pm.response.json().id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"Farmacy\",\n    \"color\": {\n        \"name\": \"{{colorName}}\"\n    },\n    \"icon\": {\n        \"id\": \"{{iconId}}\"\n    },\n    \"forIncome\": false,\n    \"forOutcome\": true,\n    \"mandatoryOutcome\": true\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/categories",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"categories"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Create operation balance changes",
+					"item": [
+						{
+							"name": "Create operation 1 (OUTCOME)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"operationId1\", pm.response.json().id)"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"category\": {\n        \"id\": \"{{categoryId2}}\"\n    },\n    \"accountOutcome\": {\n        \"id\": \"{{accountId1}}\"\n    },\n    \"operationType\": \"OUTCOME\",\n    \"operationDate\": \"2025-10-10T10:57:05.890Z\",\n    \"description\": \"Покупка канцелярских товаров\",\n    \"place\": {\n        \"id\": \"{{placeId2}}\"\n    },\n    \"outcome\": \"245.50\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/operations",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"operations"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create operation 2 (OUTCOME)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"operationId2\", pm.response.json().id)"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"category\": {\n        \"id\": \"{{categoryId1}}\"\n    },\n    \"accountOutcome\": {\n        \"id\": \"{{accountId1}}\"\n    },\n    \"operationType\": \"OUTCOME\",\n    \"operationDate\": \"2025-12-12T10:57:05.890Z\",\n    \"description\": \"Закупка расходных материалов для производства\",\n    \"place\": {\n        \"id\": \"{{placeId1}}\"\n    },\n    \"outcome\": \"3211.35\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/operations",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"operations"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create operation 3 (INCOME)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"operationId3\", pm.response.json().id)"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"category\": {\n        \"id\": \"{{categoryId1}}\"\n    },\n    \"accountIncome\": {\n        \"id\": \"{{accountId2}}\"\n    },\n    \"operationType\": \"INCOME\",\n    \"operationDate\": \"2025-12-25T10:57:05.890Z\",\n    \"description\": \"Продукты\",\n    \"place\": {\n        \"id\": \"{{placeId4}}\"\n    },\n    \"income\": \"25.18\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/operations",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"operations"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create operation 4 (OWN)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"operationId4\", pm.response.json().id)"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"accountIncome\": {\n        \"id\": \"{{accountId2}}\"\n    },\n    \"operationType\": \"OWN\",\n    \"operationDate\": \"2025-11-01T10:57:05.890Z\",\n    \"description\": \"Долг от Ани\",\n    \"income\": \"1000.00\",\n    \"place\": {\n        \"id\": \"{{placeId3}}\"\n    }\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/operations",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"operations"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create operation 5 (TRANSFER)",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"operationId5\", pm.response.json().id)"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"accountOutcome\": {\n        \"id\": \"{{accountId1}}\"\n    },\n    \"accountIncome\": {\n        \"id\": \"{{accountId2}}\"\n    },\n    \"operationType\": \"TRANSFER\",\n    \"operationDate\": \"2025-11-27T10:57:05.890Z\",\n    \"description\": \"Покупка валюты\",\n    \"outcome\": \"3000.00\",\n    \"income\": \"1000.00\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/operations",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"operations"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Verify account 1 balance",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"currentBalance equals string\", function () {\r",
+											"    const json = pm.response.json();\r",
+											"    // 10000 - 245.5 - 3211.35 - 3000\r",
+											"    pm.expect(json).to.have.property(\"currentBalance\", (3543.15).toString());\r",
+											"});\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/accounts/{{accountId1}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"accounts",
+										"{{accountId1}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Verify account 2 balance",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"currentBalance equals string\", function () {\r",
+											"    const json = pm.response.json();\r",
+											"    // 25.83 + 25.18 + 1000 + 1000\r",
+											"    pm.expect(json).to.have.property(\"currentBalance\", (2051.01).toString());\r",
+											"});\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/accounts/{{accountId2}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"accounts",
+										"{{accountId2}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Update operation balance changes",
+					"item": [
+						{
+							"name": "Patch operation 5, transfer",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"operationid5\", pm.response.json().id)"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"accountOutcome\": {\n        \"id\": \"{{accountId2}}\"\n    },\n    \"accountIncome\": {\n        \"id\": \"{{accountId1}}\"\n    },\n    \"operationType\": \"TRANSFER\",\n    \"operationDate\": \"2025-11-28T10:57:05.890Z\",\n    \"description\": \"Продажа валюты\",\n    \"outcome\": \"500.00\",\n    \"income\": \"1500.00\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/operations/{{operationId5}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"operations",
+										"{{operationId5}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "patch operation 4, own to income",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"operationid4\", pm.response.json().id)"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"accountOutcome\": {\n        \"id\": \"{{accountId1}}\"\n    },\n    \"operationType\": \"OUTCOME\",\n    \"operationDate\": \"2025-11-01T10:57:05.890Z\",\n    \"description\": \"Покупка\",\n    \"outcome\": \"500.00\",\n    \"place\": {\n        \"id\": \"{{placeId2}}\"\n    }\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/operations/{{operationId4}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"operations",
+										"{{operationId4}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "patch operation 3, simple patch",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"operationid4\", pm.response.json().id)"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"category\": {\n        \"id\": \"{{categoryId2}}\"\n    },\n    \"accountIncome\": {\n        \"id\": \"{{accountId2}}\"\n    },\n    \"operationType\": \"INCOME\",\n    \"operationDate\": \"2025-12-20T10:57:05.890Z\",\n    \"description\": \"Вовзрат по покупке\",\n    \"place\": {\n        \"id\": \"{{placeId2}}\"\n    },\n    \"income\": \"25.18\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/operations/{{operationId3}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"operations",
+										"{{operationId3}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Verify account 1 balance",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"currentBalance equals string\", function () {\r",
+											"    const json = pm.response.json();\r",
+											"    // 10000 - 245.5 - 3211.35 + 1500 - 500\r",
+											"    pm.expect(json).to.have.property(\"currentBalance\", (7543.15).toString());\r",
+											"});\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/accounts/{{accountId1}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"accounts",
+										"{{accountId1}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Verify account 2 balance",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"currentBalance equals string\", function () {\r",
+											"    const json = pm.response.json();\r",
+											"    // 25.83 + 25.18 - 500\r",
+											"    pm.expect(json).to.have.property(\"currentBalance\", (-448.99).toString());\r",
+											"});\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {},
+										"requests": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/accounts/{{accountId2}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"accounts",
+										"{{accountId2}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Save invalid operations",
+					"item": [
+						{
+							"name": "Create own without place => 500",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 400\", function () {\r",
+											"    pm.response.to.have.status(400);\r",
+											"});\r",
+											"\r",
+											"pm.test(\"OWN operation must have a place\", function () {\r",
+											"    pm.expect(pm.response.json()).to.have.property(\"message\", \"OWN operation must have a place.\");\r",
+											"});\r",
+											"\r",
+											""
+										],
+										"type": "text/javascript"
+									}
+								},
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"checkStatus\", false);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"accountIncome\": {\n        \"id\": \"{{accountId2}}\"\n    },\n    \"operationType\": \"OWN\",\n    \"operationDate\": \"2025-11-01T10:57:05.890Z\",\n    \"description\": \"Долг от Ани\",\n    \"income\": \"1000.00\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/operations",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"operations"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create outcome without amount",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 400\", function () {\r",
+											"    pm.response.to.have.status(400);\r",
+											"});\r",
+											"\r",
+											"pm.test(\"OUTCOME operation must have an outcome amount.\", function () {\r",
+											"    pm.expect(pm.response.json()).to.have.property(\"message\", \"OUTCOME operation must have an outcome amount.\");\r",
+											"});\r",
+											""
+										],
+										"type": "text/javascript"
+									}
+								},
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"checkStatus\", false);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"category\": {\n        \"id\": \"{{categoryId1}}\"\n    },\n    \"accountOutcome\": {\n        \"id\": \"{{accountId1}}\"\n    },\n    \"operationType\": \"OUTCOME\",\n    \"operationDate\": \"2025-12-12T10:57:05.890Z\",\n    \"description\": \"Закупка расходных материалов для производства\",\n    \"place\": {\n        \"id\": \"{{placeId1}}\"\n    }\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/operations",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"operations"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create income without income account",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status code is 400\", function () {\r",
+											"    pm.response.to.have.status(400);\r",
+											"});\r",
+											"\r",
+											"pm.test(\"INCOME operation must have a destination account (accountIncome)\", function () {\r",
+											"    pm.expect(pm.response.json()).to.have.property(\"message\", \"INCOME operation must have a destination account (accountIncome).\");\r",
+											"});\r",
+											""
+										],
+										"type": "text/javascript"
+									}
+								},
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											"pm.collectionVariables.set(\"checkStatus\", false);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"category\": {\n        \"id\": \"{{categoryId1}}\"\n    },\n    \"operationType\": \"INCOME\",\n    \"operationDate\": \"2025-12-25T10:57:05.890Z\",\n    \"description\": \"Продукты\",\n    \"place\": {\n        \"id\": \"{{placeId4}}\"\n    },\n    \"income\": \"25.18\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/v1/operations",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"v1",
+										"operations"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Clean workspace (remove user)",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/users/profile",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"users",
+						"profile"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"if (!pm.collectionVariables.get(\"skipStatusCheck\")) {",
+					"    pm.collectionVariables.set(\"checkStatus\", true);",
+					"}"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"if (pm.variables.get(\"checkStatus\")) {",
+					"    pm.test(\"Status code is < 300\", function() {",
+					"        pm.response.to.be.success;",
+					"    });",
+					"}"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "bankId",
+			"value": ""
+		},
+		{
+			"key": "colorId",
+			"value": ""
+		},
+		{
+			"key": "currencyId",
+			"value": ""
+		},
+		{
+			"key": "iconId",
+			"value": ""
+		},
+		{
+			"key": "userId",
+			"value": ""
+		},
+		{
+			"key": "accountId",
+			"value": ""
+		},
+		{
+			"key": "categoryId",
+			"value": ""
+		},
+		{
+			"key": "placeId",
+			"value": ""
+		},
+		{
+			"key": "placeId1",
+			"value": ""
+		},
+		{
+			"key": "placeId2",
+			"value": ""
+		},
+		{
+			"key": "placeId3",
+			"value": ""
+		},
+		{
+			"key": "placeId4",
+			"value": ""
+		},
+		{
+			"key": "accountId1",
+			"value": ""
+		},
+		{
+			"key": "accountId2",
+			"value": ""
+		},
+		{
+			"key": "categoryId1",
+			"value": ""
+		},
+		{
+			"key": "categoryId2",
+			"value": ""
+		},
+		{
+			"key": "operationId1",
+			"value": ""
+		},
+		{
+			"key": "operationId2",
+			"value": ""
+		},
+		{
+			"key": "operationId3",
+			"value": ""
+		},
+		{
+			"key": "operationId4",
+			"value": ""
+		},
+		{
+			"key": "operationId5",
+			"value": ""
+		},
+		{
+			"key": "operationid5",
+			"value": ""
+		},
+		{
+			"key": "operationid4",
+			"value": ""
+		},
+		{
+			"key": "email",
+			"value": ""
+		},
+		{
+			"key": "password",
+			"value": ""
+		},
+		{
+			"key": "token",
+			"value": ""
+		},
+		{
+			"key": "placeDescription",
+			"value": ""
+		},
+		{
+			"key": "id",
+			"value": ""
+		},
+		{
+			"key": "colorName",
+			"value": ""
+		},
+		{
+			"key": "username",
+			"value": ""
+		},
+		{
+			"key": "email2",
+			"value": ""
+		},
+		{
+			"key": "password2",
+			"value": ""
+		},
+		{
+			"key": "username2",
+			"value": ""
+		},
+		{
+			"key": "token2",
+			"value": ""
+		},
+		{
+			"key": "firstName",
+			"value": ""
+		},
+		{
+			"key": "lastName",
+			"value": ""
+		}
+	]
+}

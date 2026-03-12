@@ -17,6 +17,20 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class SpecificationService {
+    public Specification<Operation> createSpecification(UUID userId, OperationFilterDTO filter) {
+        Specification<Operation> spec = (root, query, cb) ->
+                cb.equal(root.get("user").get("id"), userId);
+
+        spec = addDateRangeFilter(spec, filter.getDateRange());
+        spec = addAccountsRangeFilter(spec, filter.getAccountIds());
+        spec = addCategoryFilter(spec, filter.getCategoryFilter());
+        spec = addNotProcessedFilter(spec, filter.getNotProcessed());
+        spec = addOperationTypesFilter(spec, filter.getOperationTypes());
+
+
+        return spec;
+    }
+
     private Specification<Operation> addDateRangeFilter(Specification<Operation> spec, DateRangeFilter dateRangeFilter) {
         if (Objects.isNull(dateRangeFilter)) {
             return spec;
@@ -77,19 +91,5 @@ public class SpecificationService {
 
         return spec.and((root, query, criteriaBuilder) ->
                 root.get("operationType").in(operationTypes));
-    }
-
-    public Specification<Operation> createSpecification(UUID userId, OperationFilterDTO filter) {
-        Specification<Operation> spec = (root, query, cb) ->
-                cb.equal(root.get("user").get("id"), userId);
-
-        spec = addDateRangeFilter(spec, filter.getDateRange());
-        spec = addAccountsRangeFilter(spec, filter.getAccountIds());
-        spec = addCategoryFilter(spec, filter.getCategoryFilter());
-        spec = addNotProcessedFilter(spec, filter.getNotProcessed());
-        spec = addOperationTypesFilter(spec, filter.getOperationTypes());
-
-
-        return spec;
     }
 }

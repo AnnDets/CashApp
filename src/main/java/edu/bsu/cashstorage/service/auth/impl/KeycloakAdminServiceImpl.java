@@ -1,131 +1,83 @@
 package edu.bsu.cashstorage.service.auth.impl;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.bsu.cashstorage.configuration.KeycloakAdminProperties;
 import edu.bsu.cashstorage.dto.user.UserRegistrationRequest;
 import edu.bsu.cashstorage.service.auth.KeycloakAdminService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.keycloak.admin.client.Keycloak;
+import org.keycloak.admin.client.KeycloakBuilder;
+import org.keycloak.representations.idm.CredentialRepresentation;
+import org.keycloak.representations.idm.UserRepresentation;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestTemplate;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
+import java.util.UUID;
+
+import static org.keycloak.OAuth2Constants.CLIENT_CREDENTIALS;
+import static org.keycloak.OAuth2Constants.PASSWORD;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class KeycloakAdminServiceImpl implements KeycloakAdminService {
 
-    private final KeycloakAdminProperties keycloakAdminProperties;
-    private final RestTemplate restTemplate;
-    private final ObjectMapper objectMapper;
+    private final String realm;
+    private final Keycloak keycloak;
+
+    @Autowired
+    public KeycloakAdminServiceImpl(KeycloakAdminProperties properties) {
+        this.realm = properties.getRealm();
+        this.keycloak = KeycloakBuilder.builder()
+                .serverUrl(properties.getServerUrl())
+                .realm(properties.getRealm())
+                .clientId(properties.getClientId())
+                .username(properties.getUsername())
+                .password(properties.getPassword())
+                .grantType(PASSWORD)
+                .build();
+    }
 
     @Override
-    public String createUser(UserRegistrationRequest userRegistrationRequest) {
-        try {
-            String adminToken = getAdminToken();
-            String userId = createKeycloakUser(userRegistrationRequest, adminToken);
-            setUserPassword(userId, userRegistrationRequest.getPassword(), adminToken);
-
-            log.info("Successfully created user in Keycloak with ID: {}", userId);
-            return userId;
+    public void removeUser(UUID userId) {
+        try (var ignore = keycloak.realm(realm).users()
+                     .delete(userId.toString())) {
+            log.info("User deleted: {}", userId);
         } catch (Exception e) {
-            log.error("Failed to create user in Keycloak", e);
-            throw new RuntimeException("Failed to create user in Keycloak", e);
+            log.error("Failed to delete user: {}", userId, e);
+            throw new RuntimeException("Failed to delete user", e);
         }
     }
 
-    private String getAdminToken() {
-        try {
-            String tokenUrl = keycloakAdminProperties.getServerUrl() + "/realms/" +
-                              keycloakAdminProperties.getRealm() + "/protocol/openid-connect/token";
+    @Override
+    public UUID createUser(UserRegistrationRequest userRegistrationRequest) {
+        UserRepresentation user = new UserRepresentation();
+        user.setUsername(userRegistrationRequest.getUsername());
+        user.setEmail(userRegistrationRequest.getEmail());
+        user.setFirstName(userRegistrationRequest.getFirstName());
+        user.setLastName(userRegistrationRequest.getLastName());
+        user.setEnabled(true);
 
-            MultiValueMap<String, String> formData = new LinkedMultiValueMap<>();
-            formData.add("grant_type", "password");
-            formData.add("client_id", keycloakAdminProperties.getClientId());
-            formData.add("username", keycloakAdminProperties.getUsername());
-            formData.add("password", keycloakAdminProperties.getPassword());
+        CredentialRepresentation credential = new CredentialRepresentation();
+        credential.setType(CredentialRepresentation.PASSWORD);
+        credential.setValue(userRegistrationRequest.getPassword());
+        credential.setTemporary(false);
 
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+        user.setCredentials(List.of(credential));
 
-            HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(formData, headers);
-            ResponseEntity<String> response = restTemplate.postForEntity(tokenUrl, request, String.class);
+        try (var response = keycloak.realm(realm)
+                .users()
+                .create(user)) {
 
-            if (response.getStatusCode() == HttpStatus.OK) {
-                JsonNode tokenResponse = objectMapper.readTree(response.getBody());
-                return tokenResponse.get("access_token").asText();
+            if (response.getStatus() == 201) {
+                String location = response.getLocation().getPath();
+                String userId = location.substring(location.lastIndexOf('/') + 1);
+                log.info("User created: {}", userId);
+                return UUID.fromString(userId);
             } else {
-                throw new RuntimeException("Failed to get admin token: " + response.getStatusCode());
+                throw new RuntimeException("Failed to create user. Status: " + response.getStatus());
             }
-        } catch (Exception e) {
-            log.error("Failed to get admin token", e);
-            throw new RuntimeException("Failed to get admin token", e);
-        }
-    }
-
-    private String createKeycloakUser(UserRegistrationRequest userRequest, String adminToken) {
-        try {
-            String createUserUrl = keycloakAdminProperties.getServerUrl() + "/admin/realms/" +
-                                   keycloakAdminProperties.getTargetRealm() + "/users";
-
-            Map<String, Object> userPayload = new HashMap<>();
-            userPayload.put("enabled", true);
-            userPayload.put("username", userRequest.getEmail());
-            userPayload.put("emailVerified", true);
-            userPayload.put("email", userRequest.getEmail());
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setBearerAuth(adminToken);
-            headers.setContentType(MediaType.APPLICATION_JSON);
-
-            HttpEntity<Map<String, Object>> request = new HttpEntity<>(userPayload, headers);
-            ResponseEntity<String> response = restTemplate.postForEntity(createUserUrl, request, String.class);
-
-            if (response.getStatusCode() == HttpStatus.CREATED) {
-                String locationHeader = response.getHeaders().getFirst("Location");
-                if (locationHeader != null) {
-                    return locationHeader.substring(locationHeader.lastIndexOf('/') + 1);
-                } else {
-                    throw new RuntimeException("Location header not found in create user response");
-                }
-            } else {
-                throw new RuntimeException("Failed to create user: " + response.getStatusCode() + " - " + response.getBody());
-            }
-        } catch (Exception e) {
-            log.error("Failed to create Keycloak user", e);
-            throw new RuntimeException("Failed to create Keycloak user", e);
-        }
-    }
-
-    private void setUserPassword(String userId, String password, String adminToken) {
-        try {
-            String resetPasswordUrl = keycloakAdminProperties.getServerUrl() + "/admin/realms/" +
-                                      keycloakAdminProperties.getTargetRealm() + "/users/" + userId + "/reset-password";
-
-            Map<String, Object> passwordPayload = new HashMap<>();
-            passwordPayload.put("type", "password");
-            passwordPayload.put("value", password);
-            passwordPayload.put("temporary", false);
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setBearerAuth(adminToken);
-            headers.setContentType(MediaType.APPLICATION_JSON);
-
-            HttpEntity<Map<String, Object>> request = new HttpEntity<>(passwordPayload, headers);
-            restTemplate.put(resetPasswordUrl, request);
-        } catch (Exception e) {
-            log.error("Failed to set user password", e);
-            throw new RuntimeException("Failed to set user password", e);
         }
     }
 }

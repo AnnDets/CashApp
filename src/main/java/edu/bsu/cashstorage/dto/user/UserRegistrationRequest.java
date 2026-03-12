@@ -18,4 +18,8 @@ public class UserRegistrationRequest {
     @NotBlank
     @Size(min = 8)
     private String password;
+
+    private String firstName;
+
+    private String lastName;
 }
