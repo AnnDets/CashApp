@@ -75,6 +75,8 @@ public class KeycloakAdminServiceImpl implements KeycloakAdminService {
                 String userId = location.substring(location.lastIndexOf('/') + 1);
                 log.info("User created: {}", userId);
                 return UUID.fromString(userId);
+            } else if (response.getStatus() == 409) {
+                throw new IllegalArgumentException("User with this email or username already exists");
             } else {
                 throw new RuntimeException("Failed to create user. Status: " + response.getStatus());
             }
