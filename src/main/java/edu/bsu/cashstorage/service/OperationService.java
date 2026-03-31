@@ -15,13 +15,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class OperationService {
+
+    private static final int MAX_BULK_SIZE = 1000;
+
     private final OperationRepository operationRepository;
     private final AccountRepository accountRepository;
     private final SpecificationService specificationService;
@@ -49,6 +56,53 @@ public class OperationService {
         calculateBalanceForInsert(entity);
 
         return operationRepository.save(entity);
+    }
+
+    @Transactional
+    public List<Operation> createBulkOperations(List<Operation> entities) {
+        if (entities.isEmpty()) {
+            return List.of();
+        }
+        if (entities.size() > MAX_BULK_SIZE) {
+            throw new IllegalArgumentException(
+                    "Bulk operations limit is " + MAX_BULK_SIZE + ", got " + entities.size());
+        }
+
+        for (int i = 0; i < entities.size(); i++) {
+            String error = operationValidator.validate(entities.get(i));
+            if (error != null) {
+                throw new IllegalArgumentException("Operation #" + (i + 1) + ": " + error);
+            }
+            populateSystemFields(entities.get(i));
+        }
+
+        // Aggregate net balance changes per account to minimize DB updates
+        Map<UUID, BigDecimal> balanceChanges = new HashMap<>();
+        for (Operation entity : entities) {
+            if (Objects.nonNull(entity.getAccountIncome()) && Objects.nonNull(entity.getIncome())) {
+                balanceChanges.merge(entity.getAccountIncome().getId(), entity.getIncome(), BigDecimal::add);
+            }
+            if (Objects.nonNull(entity.getAccountOutcome()) && Objects.nonNull(entity.getOutcome())) {
+                balanceChanges.merge(entity.getAccountOutcome().getId(), entity.getOutcome().negate(), BigDecimal::add);
+            }
+        }
+
+        // Fetch all affected accounts at once, apply aggregated balance changes
+        List<Account> accounts = accountRepository.findAllById(balanceChanges.keySet());
+        if (accounts.size() != balanceChanges.size()) {
+            Set<UUID> found = accounts.stream().map(Account::getId).collect(Collectors.toSet());
+            Set<UUID> missing = balanceChanges.keySet().stream()
+                    .filter(id -> !found.contains(id))
+                    .collect(Collectors.toSet());
+            throw new EntityNotFoundException("Accounts not found: " + missing);
+        }
+        for (Account account : accounts) {
+            account.setCurrentBalance(
+                    account.getCurrentBalance().add(balanceChanges.get(account.getId())));
+        }
+        accountRepository.saveAll(accounts);
+
+        return operationRepository.saveAll(entities);
     }
 
     @Transactional

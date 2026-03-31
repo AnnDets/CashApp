@@ -57,6 +57,19 @@ public class OperationController {
         return operationMapper.toSimpleDTO(createdOperation);
     }
 
+    @PostMapping(APIs.Server.BULK_PATH)
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<SimpleOperationDTO> createBulkOperations(@RequestBody List<InputOperationDTO> operations) {
+        User user = userService.getCurrentUser();
+        List<Operation> entities = operations.stream()
+                .map(dto -> operationMapper.toEntity(dto, user.getId()))
+                .toList();
+        List<Operation> created = operationService.createBulkOperations(entities);
+        return created.stream()
+                .map(operationMapper::toSimpleDTO)
+                .toList();
+    }
+
     @DeleteMapping(APIs.Server.ID_PATH)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteOperation(@PathVariable(APIs.Params.ID) UUID operationId) {

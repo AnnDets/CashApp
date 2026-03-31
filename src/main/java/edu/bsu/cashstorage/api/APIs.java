@@ -29,6 +29,7 @@ public class APIs {
         public static final String ID_PATH = Params.SLASH + Params.ID_VARIABLE;
         public static final String SEARCH_PATH = Params.SLASH + Params.SEARCH;
         public static final String FILTER_PATH = Params.SLASH + Params.FILTER;
+        public static final String BULK_PATH = Params.SLASH + Params.BULK;
     }
 
     public static final class Client {
@@ -46,6 +47,7 @@ public class APIs {
         public static final String API = "api";
         public static final String ID = "id";
         public static final String FILTER = "filter";
+        public static final String BULK = "bulk";
         public static final String ID_VARIABLE = "{" + ID + "}";
 
         public static final String AUTH = "auth";
