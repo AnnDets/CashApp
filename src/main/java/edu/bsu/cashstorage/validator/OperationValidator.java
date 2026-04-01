@@ -12,6 +12,15 @@ public class OperationValidator {
      * Validates the operation and returns null if valid, or an error message if invalid.
      */
     public String validate(Operation entity) {
+        if (Objects.isNull(entity)) {
+            return "Operation is null";
+        }
+        if (Objects.isNull(entity.getOperationType())) {
+            return "OperationType is null";
+        }
+        if (Objects.isNull(entity.getOperationDate())) {
+            return entity.getOperationType() + " operation date is null";
+        }
         return switch (entity.getOperationType()) {
             case INCOME -> validateIncome(entity);
             case OUTCOME -> validateOutcome(entity);
@@ -35,16 +44,14 @@ public class OperationValidator {
     }
 
     private String validateOwn(Operation entity) {
-        if (Objects.isNull(entity.getAccountIncome()))
-            return "OWN operation must have a destination account (accountIncome).";
+        if (Objects.isNull(entity.getAccountIncome()) && Objects.isNull(entity.getAccountOutcome())
+                || Objects.nonNull(entity.getAccountIncome()) && Objects.nonNull(entity.getAccountOutcome()))
+            return "OWN operation must have a income or outcome account.";
         if (Objects.isNull(entity.getPlace()))
             return "OWN operation must have a place.";
-        if (Objects.isNull(entity.getIncome()))
-            return "OWN operation must have an income amount.";
-        if (Objects.nonNull(entity.getOutcome()))
-            return "OWN operation must not have an outcome amount.";
-        if (Objects.nonNull(entity.getAccountOutcome()))
-            return "OWN operation must not have a source account (accountOutcome).";
+        if (Objects.isNull(entity.getIncome()) && Objects.isNull(entity.getOutcome())
+                || Objects.nonNull(entity.getIncome()) && Objects.nonNull(entity.getOutcome()))
+            return "OWN operation must have an income or outcome amount.";
         return null;
     }
 
