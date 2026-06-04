@@ -1,0 +1,13 @@
+# Self-contained multi-stage build for StorkCI/Kaniko.
+# The repo's plain Dockerfile assumes a pre-built target/cash-app.jar (old flow);
+# this builds the Spring Boot fat jar in-image so Kaniko can build from a clean clone.
+FROM maven:3.9-eclipse-temurin-17 AS build
+WORKDIR /build
+COPY pom.xml .
+COPY src ./src
+RUN mvn -B -DskipTests clean package
+
+# Runtime stage — matches the original deploy image. finalName=cash-app -> target/cash-app.jar.
+FROM mcr.microsoft.com/openjdk/jdk:17-ubuntu
+COPY --from=build /build/target/cash-app.jar /cash-app.jar
+ENTRYPOINT ["java","-jar","/cash-app.jar"]

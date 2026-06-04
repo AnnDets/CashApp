@@ -1,0 +1,63 @@
+replicaCount: 1
+fullnameOverride: cash-app
+image:
+  repository: registry.gitlab.com/storksoft-ext/cash-app
+  pullPolicy: Always
+  tag: latest
+imagePullSecrets:
+  - name: gitlab-registry
+containerPort: 8080
+service:
+  type: ClusterIP
+  name: cash-app
+  port: 8080
+# Spring Boot 4 + Flyway: TCP probes (no actuator dependency); generous startup for migrations.
+startupProbe:
+  tcpSocket:
+    port: 8080
+  failureThreshold: 40
+  periodSeconds: 5
+readinessProbe:
+  tcpSocket:
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+livenessProbe:
+  tcpSocket:
+    port: 8080
+  initialDelaySeconds: 60
+  periodSeconds: 30
+  timeoutSeconds: 5
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+# env: filled at deploy time from the env overlay vars: block (injected as .Values.env)
+env: {}
+# extraEnv: secret-backed vars (references only)
+extraEnv:
+  - name: DB_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: cash-secrets
+        key: db-password
+  - name: KEYCLOAK_ADMIN_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: cash-secrets
+        key: keycloak-admin-password
+ingress:
+  enabled: true
+  name: cash-app
+  className: nginx
+  rules:
+    - host: cash-a-lot.storksoft.by
+      paths:
+        - path: /
+          pathType: Prefix
+          serviceName: cash-app
+          servicePort: 8080
